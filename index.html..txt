@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caferia - Luxury Coffee & Dessert</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- SEMUA KODE CSS --- */
+        :root {
+            --primary: #d4a373;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text: #ffffff;
+            --success: #25d366;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #000; color: var(--text); overflow-x: hidden; }
+
+        /* Background */
+        .page-background {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1600&q=80') center/cover;
+            z-index: -1; filter: blur(10px) brightness(0.3); transform: scale(1.1);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed; top: -100px; left: 50%; transform: translateX(-50%);
+            background: var(--primary); color: black; padding: 12px 30px;
+            border-radius: 50px; font-weight: bold; z-index: 9999;
+            transition: 0.5s ease-in-out; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .toast.show { top: 30px; }
+
+        /* Navbar */
+        nav { position: fixed; width: 100%; top: 0; z-index: 1000; padding: 20px 5%; }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.3); backdrop-filter: blur(10px); padding: 10px 25px; border-radius: 50px; border: 1px solid var(--glass-border); }
+        .logo { font-size: 24px; font-weight: 800; }
+        .logo span { color: var(--primary); }
+
+        .search-bar { background: rgba(255,255,255,0.1); border-radius: 20px; padding: 5px 15px; width: 35%; display: flex; align-items: center; }
+        .search-bar input { background: transparent; border: none; color: white; width: 100%; outline: none; padding: 5px; }
+        .search-bar button { background: transparent; border: none; color: var(--primary); cursor: pointer; }
+
+        /* Hero */
+        .hero { min-height: 100vh; display: flex; align-items: center; padding: 100px 5% 50px 5%; }
+        .hero-container { display: flex; align-items: center; padding: 40px; gap: 40px; width: 100%; background: var(--glass); backdrop-filter: blur(15px); border: 1px solid var(--glass-border); border-radius: 24px; }
+        .hero h1 { font-size: 3.5rem; line-height: 1.1; margin-bottom: 20px; }
+        .hero h1 span { color: var(--primary); }
+        .hero-image img { width: 100%; max-width: 450px; border-radius: 30px; }
+
+        /* Filters */
+        .menu-filters { display: flex; justify-content: center; gap: 15px; margin-bottom: 40px; }
+        .filter-btn { background: var(--glass); border: 1px solid var(--glass-border); padding: 10px 25px; border-radius: 30px; color: white; cursor: pointer; font-weight: 600; transition: 0.3s; }
+        .filter-btn.active, .filter-btn:hover { background: var(--primary); color: black; border-color: var(--primary); }
+
+        /* Grid */
+        .menu-section { padding: 40px 5%; }
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
+        .glass-card { background: var(--glass); backdrop-filter: blur(15px); border: 1px solid var(--glass-border); border-radius: 24px; transition: 0.3s transform ease; overflow: hidden; }
+        .glass-card:hover { transform: translateY(-5px); }
+        .item-img { height: 220px; background-size: cover; background-position: center; border-radius: 24px 24px 0 0; }
+        .item-info { padding: 20px; text-align: center; }
+        .price { font-size: 1.2rem; font-weight: bold; color: var(--primary); margin: 10px 0; }
+
+        /* Buttons */
+        .btn-primary, .checkout-btn { background: var(--primary); border: none; padding: 12px 30px; border-radius: 12px; font-weight: bold; cursor: pointer; color: black; transition: 0.3s; }
+        .checkout-btn { width: 100%; margin-top: 10px; }
+        .icon-btn { background: transparent; border: none; color: white; font-size: 20px; margin-left: 15px; cursor: pointer; }
+
+        /* Sidebar */
+        .sidebar { position: fixed; top: 0; right: -300px; width: 300px; height: 100%; background: rgba(0,0,0,0.95); z-index: 2000; transition: 0.4s ease-in-out; padding: 40px; }
+        .sidebar.active { right: 0; }
+        .sidebar-links { display: flex; flex-direction: column; gap: 20px; margin-top: 50px; }
+        .sidebar-links a { color: white; text-decoration: none; font-size: 18px; cursor: pointer; transition: 0.3s; }
+        .sidebar-links a:hover { color: var(--primary); padding-left: 10px; }
+        .sidebar-close { font-size: 30px; cursor: pointer; position: absolute; top: 20px; left: 20px; }
+
+        /* Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 3000; }
+        .modal-content { padding: 30px; width: 95%; max-width: 450px; text-align: center; color: white; position: relative; border-radius: 24px; background: var(--glass); backdrop-filter: blur(15px); border: 1px solid var(--glass-border); }
+        #modalBody { max-height: 60vh; overflow-y: auto; margin: 15px 0; padding: 10px; }
+        .history-item { text-align: left; background: rgba(255,255,255,0.05); padding: 12px; margin-bottom: 12px; border-radius: 12px; border-left: 4px solid var(--primary); }
+        .history-page-mode { height: 95vh !important; border-radius: 30px 30px 0 0 !important; position: absolute !important; bottom: 0 !important; }
+
+        /* Payment Area */
+        .payment-methods { display: flex; gap: 10px; margin: 15px 0; }
+        .method-card { flex: 1; padding: 10px; border: 1px solid var(--glass-border); border-radius: 10px; cursor: pointer; background: rgba(255,255,255,0.05); color: white; }
+        .method-card.active { border-color: var(--primary); background: rgba(212, 163, 115, 0.2); }
+        #qrisArea { display: none; margin-top: 15px; border: 1px dashed var(--primary); padding: 15px; border-radius: 10px; }
+
+        @media (max-width: 768px) {
+            .hero-container { flex-direction: column; text-align: center; padding: 20px; }
+            .hero h1 { font-size: 2.5rem; }
+            .search-bar { display: none; }
+            .nav-content { padding: 10px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast" class="toast"></div>
+    <div class="page-background"></div>
+
+    <nav>
+        <div class="nav-content">
+            <div class="logo">CAFERIA<span>.</span></div>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Cari menu..." onkeyup="handleSearch()">
+                <button><i class="fas fa-search"></i></button>
+            </div>
+            <div class="nav-actions">
+                <button class="icon-btn" onclick="showPopup('Login')"><i class="fas fa-user-circle"></i></button>
+                <button class="icon-btn" id="menuBtn"><i class="fas fa-bars"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-close" id="closeBtn">&times;</div>
+        <div class="sidebar-links">
+            <a onclick="location.reload()"><i class="fas fa-home"></i> HOME</a>
+            <a onclick="showHistory()"><i class="fas fa-receipt"></i> Riwayat</a>
+            <a onclick="showPromo()"><i class="fas fa-percentage"></i> Promo</a>
+            <a onclick="showToast('WhatsApp CS: 0812345678', 'fa-headset')"><i class="fas fa-headset"></i> CS</a>
+            <hr style="opacity: 0.1; margin: 10px 0;">
+            <a onclick="confirmLogout()" style="color: #ff4d4d;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+
+    <main>
+        <header class="hero">
+            <div class="hero-container">
+                <div class="hero-text">
+                    <h1>Nikmati Simfoni <br><span>Rasa & Aroma</span></h1>
+                    <p>Kopi pilihan dan hidangan penutup premium.</p>
+                    <button class="btn-primary" onclick="scrollToMenu()">Eksplor Menu</button>
+                </div>
+                <div class="hero-image"><img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600"></div>
+            </div>
+        </header>
+
+        <section id="menu" class="menu-section">
+            <h2 style="text-align: center; margin-bottom: 25px; font-size: 2rem;">Menu Kami</h2>
+            
+            <div class="menu-filters">
+                <button class="filter-btn active" onclick="filterMenu('all')">Semua</button>
+                <button class="filter-btn" onclick="filterMenu('makanan')">Makanan</button>
+                <button class="filter-btn" onclick="filterMenu('minuman')">Minuman</button>
+            </div>
+
+            <div class="menu-grid" id="menuGrid">
+                <div class="glass-card menu-item" data-category="minuman">
+                    <div class="item-img" style="background-image: url('https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?w=500')"></div>
+                    <div class="item-info"><h3>Midnight Espresso</h3><p class="price">Rp 25.000</p><button class="checkout-btn" onclick="openCheckout('Midnight Espresso', '25.000')">Pesan</button></div>
+                </div>
+                
+                <div class="glass-card menu-item" data-category="minuman">
+                    <div class="item-img" style="background-image: url('https://tasteofnusa.com/wp-content/uploads/2023/11/iced-lychee-tea-3.jpg')"></div>
+                    <div class="item-info"><h3>Iced Lychee Tea</h3><p class="price">Rp 24.000</p><button class="checkout-btn" onclick="openCheckout('Iced Lychee Tea', '24.000')">Pesan</button></div>
+                </div>
+
+                <div class="glass-card menu-item" data-category="minuman">
+                    <div class="item-img" style="background-image: url('https://images.unsplash.com/photo-1515823064-d6e0c04616a7?w=500')"></div>
+                    <div class="item-info"><h3>Matcha Latte</h3><p class="price">Rp 32.000</p><button class="checkout-btn" onclick="openCheckout('Matcha Latte', '32.000')">Pesan</button></div>
+                </div>
+
+                <div class="glass-card menu-item" data-category="makanan">
+                    <div class="item-img" style="background-image: url('https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500')"></div>
+                    <div class="item-info"><h3>Cheesy Pizza</h3><p class="price">Rp 55.000</p><button class="checkout-btn" onclick="openCheckout('Cheesy Pizza', '55.000')">Pesan</button></div>
+                </div>
+                <div class="glass-card menu-item" data-category="makanan">
+                    <div class="item-img" style="background-image: url('https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500')"></div>
+                    <div class="item-info"><h3>Truffle Burger</h3><p class="price">Rp 75.000</p><button class="checkout-btn" onclick="openCheckout('Truffle Burger', '75.000')">Pesan</button></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="glass-card modal-content">
+            <h2 id="modalTitle"></h2>
+            <div id="modalBody"></div>
+            <button class="btn-primary" onclick="closePopup()">Tutup</button>
+        </div>
+    </div>
+
+    <script>
+        let purchaseHistory = [];
+        let selectedPayment = 'cash';
+        const sidebar = document.getElementById('sidebar');
+        const modal = document.getElementById('modalOverlay');
+
+        function showToast(msg, icon) {
+            const t = document.getElementById('toast');
+            t.innerHTML = `<i class="fas ${icon}"></i> ${msg}`;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        document.getElementById('menuBtn').onclick = () => sidebar.classList.add('active');
+        document.getElementById('closeBtn').onclick = () => sidebar.classList.remove('active');
+
+        function getEst(name) {
+            const isFood = ['Pizza', 'Bowl', 'Burger', 'Ribs', 'Salmon', 'Lasagna', 'Salad'].some(x => name.includes(x));
+            return isFood ? "15-20 Menit" : "5-10 Menit";
+        }
+
+        function filterMenu(cat) {
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.classList.remove('active');
+                if(b.innerText.toLowerCase() === cat || (cat === 'all' && b.innerText === 'Semua')) b.classList.add('active');
+            });
+            document.querySelectorAll('.menu-item').forEach(i => {
+                i.style.display = (cat === 'all' || i.dataset.category === cat) ? 'block' : 'none';
+            });
+        }
+
+        function openCheckout(name, price) {
+            selectedPayment = 'cash';
+            const est = getEst(name);
+            document.querySelector('.modal-content').classList.remove('history-page-mode');
+            document.getElementById('modalTitle').innerText = "Konfirmasi Pesanan";
+            document.getElementById('modalBody').innerHTML = `
+                <div style="text-align: left; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 15px; border: 1px solid var(--primary);">
+                    <p><b>Menu:</b> ${name}</p>
+                    <input type="number" id="tableNum" placeholder="Nomor Meja" style="width:100%; padding:10px; margin:10px 0; background:rgba(255,255,255,0.1); border:1px solid var(--primary); color:white; border-radius:8px; outline:none;">
+                    <div class="payment-methods">
+                        <div class="method-card active" id="payCash" onclick="selectPayment('cash')">Cash</div>
+                        <div class="method-card" id="payQris" onclick="selectPayment('qris')">QRIS</div>
+                    </div>
+                    <div id="qrisArea" style="text-align:center; display: none;">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=CAFERIA" style="background:white; padding:10px; border-radius:10px; margin-bottom:10px;">
+                        <p style="font-size:10px; margin-bottom:5px;">Scan & Upload Bukti Bayar</p>
+                        <input type="file" style="font-size:11px;">
+                    </div>
+                    <p style="color:var(--success); font-size:13px; margin-top:10px;"><i class="fas fa-clock"></i> Estimasi: ${est}</p>
+                    <hr style="opacity:0.1; margin:10px 0;">
+                    <p style="color:var(--primary); font-size:1.2rem; font-weight:bold;">Total: Rp ${price}</p>
+                </div>
+                <button class="checkout-btn" onclick="confirmOrder('${name}', '${price}', '${est}')">Pesan Sekarang</button>
+            `;
+            modal.style.display = 'flex';
+        }
+
+        function selectPayment(m) {
+            selectedPayment = m;
+            document.getElementById('payCash').classList.toggle('active', m === 'cash');
+            document.getElementById('payQris').classList.toggle('active', m === 'qris');
+            document.getElementById('qrisArea').style.display = m === 'qris' ? 'block' : 'none';
+        }
+
+        function confirmOrder(n, p, est) {
+            const t = document.getElementById('tableNum').value;
+            if(!t) return alert("Isi nomor meja!");
+            purchaseHistory.push({n, p, t, est, time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})});
+            showToast("Pesanan Berhasil!", "fa-check-circle");
+            closePopup();
+        }
+
+        function showHistory() {
+            sidebar.classList.remove('active');
+            document.querySelector('.modal-content').classList.add('history-page-mode');
+            document.getElementById('modalTitle').innerText = "Riwayat Pesanan";
+            let h = purchaseHistory.length ? '' : '<p style="opacity:0.5; padding:20px;">Belum ada pesanan.</p>';
+            purchaseHistory.slice().reverse().forEach(i => {
+                h += `<div class="history-item">
+                        <b>${i.n}</b><br><small>Meja ${i.t} • ${i.time}</small>
+                        <div style="font-size:11px; color:var(--success); margin-top:5px;"><i class="fas fa-clock"></i> Tiba dalam: ${i.est}</div>
+                      </div>`;
+            });
+            document.getElementById('modalBody').innerHTML = h;
+            modal.style.display = 'flex';
+        }
+
+        function showPromo() {
+            sidebar.classList.remove('active');
+            document.querySelector('.modal-content').classList.remove('history-page-mode');
+            document.getElementById('modalTitle').innerText = "Promo Spesial ✨";
+            document.getElementById('modalBody').innerHTML = `
+                <div style="text-align: left; gap: 15px; display: flex; flex-direction: column;">
+                    <div style="background: rgba(212, 163, 115, 0.2); border: 1px dashed var(--primary); padding: 15px; border-radius: 12px;">
+                        <h4 style="color: var(--primary);">DISKON MEMBER 20%</h4>
+                        <p style="font-size: 12px; opacity: 0.8;">Gunakan kode: <b>CAFERIA20</b></p>
+                        <small style="font-size: 10px;">*Berlaku untuk semua jenis kopi</small>
+                    </div>
+                    <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); padding: 15px; border-radius: 12px;">
+                        <h4 style="color: #fff;">HAPPY HOUR</h4>
+                        <p style="font-size: 12px; opacity: 0.8;">Beli 1 Makanan Gratis 1 Espresso</p>
+                        <small style="font-size: 10px;">*Setiap pukul 14:00 - 16:00 WIB</small>
+                    </div>
+                </div>
+            `;
+            modal.style.display = 'flex';
+        }
+
+        function showPopup(type) {
+            document.getElementById('modalTitle').innerText = type;
+            document.getElementById('modalBody').innerHTML = `<input type="text" placeholder="Username" style="width:100%; padding:10px; background:rgba(255,255,255,0.1); border:1px solid var(--primary); border-radius:8px; color:white;"><button class="btn-primary" style="width:100%; margin-top:10px;" onclick="handleLogin()">Masuk</button>`;
+            modal.style.display = 'flex';
+        }
+
+        function handleLogin() { closePopup(); showToast("Berhasil Login!", "fa-user-check"); }
+        function confirmLogout() { if(confirm("Logout?")) { showToast("Berhasil Logout!", "fa-sign-out-alt"); setTimeout(()=>location.reload(), 1000); } }
+        function closePopup() { modal.style.display = 'none'; }
+        function scrollToMenu() { document.getElementById('menu').scrollIntoView({behavior:'smooth'}); }
+        
+        function handleSearch() {
+            const v = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('.menu-item').forEach(i => {
+                i.style.display = i.querySelector('h3').innerText.toLowerCase().includes(v) ? 'block' : 'none';
+            });
+        }
+        
+        window.onclick = (e) => { if (e.target == modal) closePopup(); };
+    </script>
+</body>
+</html>
